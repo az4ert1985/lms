@@ -1,0 +1,17 @@
+services:
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lms-tests
+    environment:
+      APP_ENV: test
+      DEBUG: "false"
+      DATABASE_URL: sqlite://
+    command:
+      - /bin/sh
+      - -c
+      - |
+        uv sync --frozen
+        uv run pytest tests/unit --cov=app --cov-fail-under=80
+        uv run pytest tests/integration --cov=app --cov-fail-under=80
