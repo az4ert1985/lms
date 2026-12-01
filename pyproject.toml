@@ -76,5 +76,10 @@ skips = []
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
-addopts = "-ra"
+addopts = [
+    "-ra",
+    "--cov=app",
+    "--cov-report=term-missing",
+    "--cov-fail-under=80",
+]
 pythonpath=["."]
