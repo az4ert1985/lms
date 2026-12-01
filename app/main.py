@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.api.routes import courses
+from app.api.routes import courses, health
 from app.config import get_settings
 from app.database import Base, engine
 
@@ -18,6 +18,7 @@ def create_app() -> FastAPI:
         Base.metadata.create_all(bind=engine)
 
     application.include_router(courses.router, prefix="/api/v1")
+    application.include_router(health.router, prefix="/api/v1")
 
     return application
 
