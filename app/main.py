@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from app.api.routes import courses
 from app.config import get_settings
 from app.database import Base, engine
 
@@ -15,6 +16,8 @@ def create_app() -> FastAPI:
 
     if settings.app_env != "production":
         Base.metadata.create_all(bind=engine)
+
+    application.include_router(courses.router, prefix="/api/v1")
 
     return application
 
