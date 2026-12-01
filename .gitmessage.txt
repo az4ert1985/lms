@@ -1,0 +1,24 @@
+
+# <type>(<scope>): <subject>
+#
+# Types:
+# feat      - New feature
+# fix       - Bug fix
+# docs      - Documentation
+# style     - Formatting changes
+# refactor  - Code refactoring
+# test      - Tests
+# chore     - Maintenance
+# ci        - CI/CD changes
+# build     - Build system changes
+#
+# Examples:
+# feat(auth): add user registration
+# fix(courses): correct course retrieval
+# test(users): add unit tests
+# ci(github): add coverage check
+#
+# Rules:
+# - Use the Conventional Commits format.
+# - Keep the subject under 72 characters.
+# - Use English.
