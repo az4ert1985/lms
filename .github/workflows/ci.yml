@@ -131,8 +131,8 @@ jobs:
       - name: Upload unit coverage
         uses: actions/upload-artifact@v4
         with:
-          name: coverage-unit
-          path: .coverage
+          name: coverage_unit
+          path: coverage_data/coverage_unit
           include-hidden-files: true
 
   integration-tests:
@@ -158,8 +158,8 @@ jobs:
       - name: Upload integration coverage
         uses: actions/upload-artifact@v4
         with:
-            name: coverage-integration
-            path: .coverage
+            name: coverage_integration
+            path: coverage_data/coverage_integration
             include-hidden-files: true
   coverage:
     name: Test Coverage
@@ -180,9 +180,9 @@ jobs:
 
       - name: Combine coverage
         run: |
-          uv run coverage combine 
-          coverage-data/coverage-unit/.coverage 
-          coverage-data/coverage-integration/.coverage
+          uv run coverage combine \
+          coverage_data/coverage_unit/.coverage \ 
+          coverage_data/coverage_integration/.coverage
 
       - name: Generate combined coverage report
         run: uv run coverage report -m --fail-under=80
