@@ -126,11 +126,11 @@ jobs:
         run: uv sync --locked --all-groups
 
       - name: Run unit tests
+        env:
+          COVERAGE_FILE: coverage_data/coverage_unit/.coverage
         run: |
           mkdir -p coverage_data/coverage_unit
-          uv run pytest tests/unit -v \
-          --cov-report= \
-          --cov-data-file=coverage_data/coverage_unit/.coverage
+          uv run pytest tests/unit -v --cov-report=
 
       - name: Upload unit coverage
         uses: actions/upload-artifact@v4
@@ -157,11 +157,11 @@ jobs:
         run: uv sync --locked --all-groups
 
       - name: Run integration tests
+        env:
+          COVERAGE_FILE: coverage_data/coverage_integration/.coverage
         run: |
           mkdir -p coverage_data/coverage_integration
-          uv run pytest tests/integration -v \
-          --cov-report= \
-          --cov-data-file=coverage_data/coverage_integration/.coverage
+          uv run pytest tests/integration -v --cov-report=
 
       - name: Upload integration coverage
         uses: actions/upload-artifact@v4
@@ -169,6 +169,7 @@ jobs:
           name: coverage_integration
           path: coverage_data/coverage_integration/.coverage
           include-hidden-files: true
+
   coverage:
     name: Test Coverage
     runs-on: ubuntu-latest
@@ -195,8 +196,8 @@ jobs:
       - name: Combine coverage
         run: |
           uv run coverage combine \
-          coverage_data/coverage_unit/.coverage \ 
-          coverage_data/coverage_integration/.coverage
+            coverage_data/coverage_unit/.coverage \
+            coverage_data/coverage_integration/.coverage
 
       - name: Generate combined coverage report
         run: uv run coverage report -m --fail-under=80
