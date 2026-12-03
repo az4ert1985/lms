@@ -126,13 +126,14 @@ jobs:
         run: uv sync --locked --all-groups
 
       - name: Run unit tests
-        if: hashFiles('tests/unit/test_*.py', 'tests/unit/**/*_test.py') != ''
-        run: uv run pytest tests/unit -v --no-cov
+        run: uv run pytest tests/unit -v --cov-report=
 
-      - name: Unit tests skipped
-        if: hashFiles('tests/unit/test_*.py', 'tests/unit/**/*_test.py') == ''
-        run: |
-          echo "Unit tests skipped: no test files found"
+      - name: Upload unit coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-unit
+          path: .coverage
+          include-hidden-files: true
 
   integration-tests:
     name: Integration Tests
@@ -152,13 +153,14 @@ jobs:
         run: uv sync --locked --all-groups
 
       - name: Run integration tests
-        if: hashFiles('tests/integration/test_*.py', 'tests/integration/**/*_test.py') != ''
-        run: uv run pytest tests/integration -v --no-cov
+        run: uv run pytest tests/integration -v --cov-report=
 
-      - name: Integration tests skipped
-        if: hashFiles('tests/integration/test_*.py', 'tests/integration/**/*_test.py') == ''
-        run: |
-          echo "Integration tests skipped: no test files found"
+      - name: Upload integration coverage
+        uses: actions/upload-artifact@v4
+        with:
+            name: coverage-integration
+            path: .coverage
+            include-hidden-files: true
   coverage:
     name: Test Coverage
     runs-on: ubuntu-latest
@@ -176,11 +178,11 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --all-groups
 
-      - name: Run all tests with coverage
-        if: hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') != ''
-        run: uv run pytest -v
-
-      - name: Coverage skipped
-        if: hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') == ''
+      - name: Combine coverage
         run: |
-          echo "Coverage skipped: no test files found"
+          uv run coverage combine 
+          coverage-data/coverage-unit/.coverage 
+          coverage-data/coverage-integration/.coverage
+
+      - name: Generate combined coverage report
+        run: uv run coverage report -m --fail-under=80
