@@ -193,6 +193,11 @@ jobs:
           pattern: coverage_*
           path: coverage_data
 
+      - name: Inspect downloaded coverage files
+        run: |
+          echo "Coverage directory structure:"
+          find coverage_data -maxdepth 5 -type f -print
+
       - name: Combine coverage
         run: |
           uv run coverage combine \
