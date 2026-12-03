@@ -173,6 +173,7 @@ jobs:
   coverage:
     name: Test Coverage
     runs-on: ubuntu-latest
+    needs: [unit-tests, integration-tests]
 
     steps:
       - name: Checkout repository
@@ -187,15 +188,24 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --all-groups
 
-      - name: Download coverage artifacts
+      - name: Download unit coverage
         uses: actions/download-artifact@v4
         with:
-          pattern: coverage_*
-          path: coverage_data
+          name: coverage_unit
+          path: coverage_data/coverage_unit
 
-      - name: Inspect downloaded coverage files
+      - name: Inspect downloaded coverage unit files
         run: |
-          echo "Coverage directory structure:"
+          find coverage_data -maxdepth 5 -type f -print
+
+      - name: Download integration coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage_integration
+          path: coverage_data/coverage_integration
+
+      - name: Inspect downloaded coverage files after all tests
+        run: |
           find coverage_data -maxdepth 5 -type f -print
 
       - name: Combine coverage
