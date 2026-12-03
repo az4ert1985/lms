@@ -126,13 +126,18 @@ jobs:
         run: uv sync --locked --all-groups
 
       - name: Run unit tests
-        if: hashFiles('tests/unit/test_*.py', 'tests/unit/**/*_test.py') != ''
-        run: uv run pytest tests/unit -v --no-cov
-
-      - name: Unit tests skipped
-        if: hashFiles('tests/unit/test_*.py', 'tests/unit/**/*_test.py') == ''
+        env:
+          COVERAGE_FILE: coverage_data/coverage_unit/.coverage
         run: |
-          echo "Unit tests skipped: no test files found"
+          mkdir -p coverage_data/coverage_unit
+          uv run pytest tests/unit -v --cov-report=
+
+      - name: Upload unit coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage_unit
+          path: coverage_data/coverage_unit/.coverage
+          include-hidden-files: true
 
   integration-tests:
     name: Integration Tests
@@ -152,16 +157,23 @@ jobs:
         run: uv sync --locked --all-groups
 
       - name: Run integration tests
-        if: hashFiles('tests/integration/test_*.py', 'tests/integration/**/*_test.py') != ''
-        run: uv run pytest tests/integration -v --no-cov
-
-      - name: Integration tests skipped
-        if: hashFiles('tests/integration/test_*.py', 'tests/integration/**/*_test.py') == ''
+        env:
+          COVERAGE_FILE: coverage_data/coverage_integration/.coverage
         run: |
-          echo "Integration tests skipped: no test files found"
+          mkdir -p coverage_data/coverage_integration
+          uv run pytest tests/integration -v --cov-report=
+
+      - name: Upload integration coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage_integration
+          path: coverage_data/coverage_integration/.coverage
+          include-hidden-files: true
+
   coverage:
     name: Test Coverage
     runs-on: ubuntu-latest
+    needs: [unit-tests, integration-tests]
 
     steps:
       - name: Checkout repository
@@ -176,11 +188,31 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --all-groups
 
-      - name: Run all tests with coverage
-        if: hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') != ''
-        run: uv run pytest -v
+      - name: Download unit coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage_unit
+          path: coverage_data/coverage_unit
 
-      - name: Coverage skipped
-        if: hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') == ''
+      - name: Inspect downloaded coverage unit files
         run: |
-          echo "Coverage skipped: no test files found"
+          find coverage_data -maxdepth 5 -type f -print
+
+      - name: Download integration coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage_integration
+          path: coverage_data/coverage_integration
+
+      - name: Inspect downloaded coverage files after all tests
+        run: |
+          find coverage_data -maxdepth 5 -type f -print
+
+      - name: Combine coverage
+        run: |
+          uv run coverage combine \
+            coverage_data/coverage_unit/.coverage \
+            coverage_data/coverage_integration/.coverage
+
+      - name: Generate combined coverage report
+        run: uv run coverage report -m --fail-under=80

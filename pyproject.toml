@@ -79,7 +79,8 @@ python_functions = ["test_*"]
 addopts = [
     "-ra",
     "--cov=app",
-    "--cov-report=term-missing",
-    "--cov-fail-under=80",
 ]
 pythonpath=["."]
+
+[tool.coverage.report]
+precision = 3
