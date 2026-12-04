@@ -128,6 +128,7 @@ jobs:
       - name: Run unit tests
         env:
           COVERAGE_FILE: coverage_data/coverage_unit/.coverage
+          JWT_SECRET_KEY: NdkYC2pf_1Pm2K5dYfaLZctS7j3qjJlX7NCJye-cKgw
         run: |
           mkdir -p coverage_data/coverage_unit
           uv run pytest tests/unit -v --cov-report=
@@ -159,6 +160,7 @@ jobs:
       - name: Run integration tests
         env:
           COVERAGE_FILE: coverage_data/coverage_integration/.coverage
+          JWT_SECRET_KEY: NdkYC2pf_1Pm2K5dYfaLZctS7j3qjJlX7NCJye-cKgw
         run: |
           mkdir -p coverage_data/coverage_integration
           uv run pytest tests/integration -v --cov-report=
