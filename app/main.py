@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.api.routes import courses, health
+from app.api.routes import courses, faculties, health
 from app.config import get_settings
 
 
@@ -10,11 +10,12 @@ def create_app() -> FastAPI:
     application = FastAPI(
         title=settings.app_name,
         debug=settings.debug,
-        version="0.1.0",
+        version="0.2.0",
     )
 
     application.include_router(courses.router, prefix="/api/v1")
     application.include_router(health.router, prefix="/api/v1")
+    application.include_router(faculties.router, prefix="/api/v1")
 
     return application
 
