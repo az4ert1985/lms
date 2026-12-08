@@ -1,7 +1,12 @@
+from typing import TYPE_CHECKING
+
 from sqlalchemy import String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
+
+if TYPE_CHECKING:
+    from app.models import Department
 
 
 class Faculty(Base):
@@ -11,7 +16,7 @@ class Faculty(Base):
     name: Mapped[str] = mapped_column(String(255), unique=True)
     description: Mapped[str] = mapped_column(Text, default="")
 
-    # departments: Mapped[list["Department"]] = relationship(
-    #     back_populates="faculty",
-    #     cascade="all, delete-orphan",
-    # )
+    departments: Mapped[list["Department"]] = relationship(
+        back_populates="faculty",
+        cascade="all, delete-orphan",
+    )

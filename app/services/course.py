@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 def create_course(db: Session, data: CourseCreate) -> Course:
     course = Course(
+        department_id=data.department_id,
         title=data.title,
         description=data.description,
     )
