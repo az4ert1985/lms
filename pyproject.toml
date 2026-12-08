@@ -55,6 +55,11 @@ select = [
     "RUF",
 ]
 ignore = ["E501"]
+allowed-confusables = [
+    "а", "б", "е", "і", "ї", "о", "р", "с", "у", "х",
+    "А", "В", "Е", "І", "К", "М", "Н", "О", "Р",
+    "С", "Т", "Х"
+]
 
 [tool.ruff.format]
 quote-style = "double"
