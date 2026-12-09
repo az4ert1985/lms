@@ -60,6 +60,8 @@ allowed-confusables = [
     "А", "В", "Е", "І", "К", "М", "Н", "О", "Р",
     "С", "Т", "Х"
 ]
+[tool.ruff.lint.per-file-ignores]
+"migrations/versions/*.py" = ["RUF001"]
 
 [tool.ruff.format]
 quote-style = "double"

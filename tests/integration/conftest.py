@@ -1,14 +1,17 @@
+from collections.abc import Generator
+
 import pytest
 from app.database import Base, get_db
 from app.main import create_app
+from app.models import Department, Faculty
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 
 @pytest.fixture
-def test_engine():
+def test_engine() -> Generator[Engine, None, None]:
     engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},
@@ -24,7 +27,7 @@ def test_engine():
 
 
 @pytest.fixture
-def db_session(test_engine):
+def db_session(test_engine: Engine) -> Generator[Session, None, None]:
     testing_session = sessionmaker(
         bind=test_engine,
         class_=Session,
@@ -36,7 +39,31 @@ def db_session(test_engine):
 
 
 @pytest.fixture
-def client(test_engine):
+def department(db_session: Session) -> Department:
+    faculty = Faculty(
+        name="Test Faculty",
+        description="Faculty for integration tests",
+    )
+
+    db_session.add(faculty)
+    db_session.flush()
+
+    department = Department(
+        faculty_id=faculty.id,
+        name="Computer Science",
+        description="Department for integration tests",
+    )
+
+    db_session.add(department)
+    db_session.commit()
+    db_session.refresh(department)
+
+    return department
+
+
+@pytest.fixture
+def client(test_engine: Engine) -> Generator[TestClient, None, None]:
+    """Provide a FastAPI test client with an overridden database."""
     testing_session = sessionmaker(
         bind=test_engine,
         class_=Session,
@@ -45,7 +72,7 @@ def client(test_engine):
 
     application = create_app()
 
-    def override_get_db():
+    def override_get_db() -> Generator[Session, None, None]:
         with testing_session() as session:
             yield session
 

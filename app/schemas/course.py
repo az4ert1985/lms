@@ -2,6 +2,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class CourseCreate(BaseModel):
+    department_id: int
     title: str = Field(min_length=1, max_length=255)
     description: str = Field(default="", max_length=10000)
 
@@ -13,6 +14,7 @@ class CourseUpdate(BaseModel):
 
 class CourseResponse(BaseModel):
     id: int
+    department_id: int
     title: str
     description: str
 
