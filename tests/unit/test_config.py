@@ -29,13 +29,18 @@ def test_get_env_file_raised_error_with_invalid_environment(
         get_env_file()
 
 
-def test_settings_defaults() -> None:
+def test_settings_defaults(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("APP_ENV", raising=False)
+
     settings = Settings()
 
     assert settings.app_env == "development"
-    assert settings.app_name == "LMS API"
-    assert settings.debug is False
-    assert settings.api_prefix == "/api/v1"
+    assert settings.app_name == "LMS API development environment"
+    assert settings.app_version == "0.1.0"
+    assert settings.debug is True
+    assert settings.api_prefix == "/api/v1/development"
 
 
 def test_settings_custom_values() -> None:
