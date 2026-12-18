@@ -1,0 +1,90 @@
+default_install_hook_types:
+  - pre-commit
+  - pre-push
+  - commit-msg
+
+repos:
+  - repo: local
+    hooks:
+
+      # --------------------------------
+      # PRE-COMMIT: CODE QUALITY
+      # --------------------------------
+
+      - id: ruff-check
+        name: Ruff check
+        entry: uv run ruff check .
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
+      - id: ruff-format
+        name: Ruff format
+        entry: uv run ruff format --check .
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
+      - id: mypy
+        name: Mypy
+        entry: uv run mypy .
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
+      - id: bandit
+        name: Bandit security check
+        entry: uv run bandit -r app -c pyproject.toml
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
+      # --------------------------------
+      # COMMIT-MSG: CONVENTIONAL COMMITS
+      # --------------------------------
+
+      - id: conventional-commits
+        name: Conventional Commits validation
+        entry: uv run python scripts/check_commit_msg.py
+        language: system
+        stages: [commit-msg]
+
+      # --------------------------------
+      # PRE-PUSH: UNIT TESTS
+      # --------------------------------
+
+      - id: unit-tests
+        name: Unit tests
+        entry: uv run pytest tests/unit --cov=app --cov-report=
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+
+      # --------------------------------
+      # PRE-PUSH: INTEGRATION TESTS
+      # --------------------------------
+
+      - id: integration-tests
+        name: Integration tests
+        entry: uv run pytest tests/integration --cov=app --cov-report= --cov-append
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+
+      # --------------------------------
+      # PRE-PUSH: Coverage
+      # --------------------------------
+
+      - id: tests-coverage
+        name: Tests coverage
+        entry: uv run coverage report --fail-under=80
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [ pre-push ]
