@@ -83,19 +83,15 @@ jobs:
             echo "Dependency changes detected."
           fi
 
-      - name: Install Python
-        if: steps.dependency-changes.outputs.changed == 'true'
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.14.0"
-
       - name: Install uv
         if: steps.dependency-changes.outputs.changed == 'true'
         uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
 
       - name: Install Python
-        run:  uv python install 3.14.0
-        if:   steps.dependency-changes.outputs.changed == 'true'
+        if: steps.dependency-changes.outputs.changed == 'true'
+        run: uv python install 3.14.0
 
       - name: Install dependencies
         if: steps.dependency-changes.outputs.changed == 'true'
@@ -122,6 +118,8 @@ jobs:
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache:true
 
       - name: Set up Python
         run: uv python install 3.14.0
@@ -158,6 +156,8 @@ jobs:
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache:true
 
       - name: Set up Python
         run: uv python install 3.14.0
