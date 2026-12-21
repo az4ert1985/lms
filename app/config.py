@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     debug: bool = True
     api_prefix: str = "/api/v1/development"
+    database_url: str | None = None
 
     model_config = SettingsConfigDict(
         case_sensitive=False,
