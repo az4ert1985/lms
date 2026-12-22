@@ -99,7 +99,7 @@ jobs:
 
       - name: Run pip-audit
         if: steps.dependency-changes.outputs.changed == 'true'
-        run: uv run pip-audit --locked
+        run: uv run pip-audit . --locked
 
       - name: Skip audit
         if: steps.dependency-changes.outputs.changed == 'false'
