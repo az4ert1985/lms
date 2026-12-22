@@ -59,3 +59,10 @@ def test_get_settings() -> None:
     settings = get_settings()
 
     assert isinstance(settings, Settings)
+
+
+def test_validate_api_prefix() -> None:
+    settings = Settings(
+        api_prefix="api/v1/",
+    )
+    assert settings.api_prefix == "/api/v1"
