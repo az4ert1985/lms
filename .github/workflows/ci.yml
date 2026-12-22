@@ -97,9 +97,11 @@ jobs:
         if: steps.dependency-changes.outputs.changed == 'true'
         run: uv sync --locked --all-groups
 
-      - name: Run pip-audit
-        if: steps.dependency-changes.outputs.changed == 'true'
-        run: uv run pip-audit . --locked
+      - name: Export locked dependencies
+        run: uv export --locked --format requirements-txt --no-emit-project --output-file requirements-audit.txt
+
+      - name: Audit dependencies
+        run: uv run pip-audit -r requirements-audit.txt
 
       - name: Skip audit
         if: steps.dependency-changes.outputs.changed == 'false'
