@@ -1,7 +1,7 @@
-import os
 from collections.abc import Iterator
 
 import pytest
+from app.config import get_settings
 from app.database.base import Base
 from app.repositories.user import UserRepository
 from app.schemas.user import UserCreate
@@ -11,11 +11,12 @@ from sqlalchemy.orm import Session
 
 @pytest.fixture
 def postgres_session() -> Iterator[Session]:
-    url = os.environ.get("DATABASE_URL")
-
-    if not url:
-        pytest.skip("DATABASE_URL is not configured")
-
+    settings = get_settings()
+    if settings.app_env != "test":
+        raise RuntimeError("Integration tests require test environment")
+    if settings.database_url is None:
+        raise RuntimeError("Test DATABASE_URL is not configured")
+    url = settings.database_url
     engine = create_engine(url)
 
     with engine.connect() as connection:
