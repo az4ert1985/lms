@@ -11,9 +11,73 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+
+    outputs:
+      code_quality: ${{ steps.filter.outputs.code_quality }}
+      dependencies: ${{ steps.filter.outputs.dependencies }}
+      tests: ${{ steps.filter.outputs.tests }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate Pull Request title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        shell: bash
+        run: |
+          if [[ ! "$PR_TITLE" =~ ^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._/-]+\))?(!)?:\ .{1,100}$ ]]; then
+            echo "Invalid Conventional Commit PR title."
+            echo "Example: feat(api): add health endpoint"
+            exit 1
+          fi
+
+      - name: Detect changed files
+        id: filter
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        shell: bash
+        run: |
+          if [[ "$EVENT_NAME" != "pull_request" ]]; then
+            echo "code_quality=true" >> "$GITHUB_OUTPUT"
+            echo "dependencies=true" >> "$GITHUB_OUTPUT"
+            echo "tests=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          
+          git diff --name-only "$BASE_SHA" "$GITHUB_SHA" > changed-files.txt
+          
+          cat changed-files.txt
+          
+          if grep -Eq '(^|/).*\.py$|^pyproject\.toml$|^\.pre-commit-config\.yaml$|^\.gitattributes$|^\.github/workflows/' changed-files.txt; then
+            echo "code_quality=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code_quality=false" >> "$GITHUB_OUTPUT"
+          fi
+          
+          if grep -Eq '^(pyproject\.toml|uv\.lock)$|^\.github/workflows/' changed-files.txt; then
+            echo "dependencies=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "dependencies=false" >> "$GITHUB_OUTPUT"
+          fi
+          
+          if grep -Eq '^(app|tests|alembic)/|^(pyproject\.toml|uv\.lock)$|^\.github/workflows/' changed-files.txt; then
+            echo "tests=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "tests=false" >> "$GITHUB_OUTPUT"
+          fi
   code-quality:
     name: Code Quality & Security
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code_quality == 'true'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -56,45 +120,23 @@ jobs:
   dependency-audit:
     name: Dependency Audit
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.dependencies == 'true'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Check dependency changes
-        id: dependency-changes
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          EVENT_NAME: ${{ github.event_name }}
-        shell: bash
-        run: |
-          if [ "$EVENT_NAME" != "pull_request" ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if git diff --quiet "$BASE_SHA" "$GITHUB_SHA" -- \
-            pyproject.toml uv.lock; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "Dependencies have not changed."
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "Dependency changes detected."
-          fi
-
       - name: Install uv
-        if: steps.dependency-changes.outputs.changed == 'true'
         uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
 
       - name: Install Python
-        if: steps.dependency-changes.outputs.changed == 'true'
         run: uv python install 3.14.0
 
       - name: Install dependencies
-        if: steps.dependency-changes.outputs.changed == 'true'
         run: uv sync --locked --all-groups
 
       - name: Export locked dependencies
@@ -103,14 +145,11 @@ jobs:
       - name: Audit dependencies
         run: uv run pip-audit -r requirements-audit.txt
 
-      - name: Skip audit
-        if: steps.dependency-changes.outputs.changed == 'false'
-        run: echo "No dependency changes. Audit skipped successfully."
-
   unit-tests:
     name: Unit Tests
     runs-on: ubuntu-latest
-
+    needs: changes
+    if: needs.changes.outputs.test == 'true'
     env:
       APP_ENV: test
 
@@ -147,7 +186,8 @@ jobs:
   integration-tests:
     name: Integration Tests
     runs-on: ubuntu-latest
-    needs: unit-tests
+    needs: [changes, unit-tests]
+    if: needs.changes.outputs.tests ==  'true'
 
     services:
       postgres:
@@ -200,3 +240,38 @@ jobs:
         run: |
           uv run coverage report \
             --fail-under=80
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+    if: always()
+    needs:
+      - changes
+      - code-quality
+      - dependency-audit
+      - unit-tests
+      - integration-tests
+
+    steps:
+      - name: Check CI results
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE_QUALITY: ${{ needs.code-quality.result }}
+          DEPENDENCY_AUDIT: ${{ needs.dependency-audit.result }}
+          UNIT_TESTS: ${{ needs.unit-tests.result }}
+          INTEGRATION_TESTS: ${{ needs.integration-tests.result }}
+        shell: bash
+        run: |
+          for result in \
+            "$CHANGES" \
+            "$CODE_QUALITY" \
+            "$DEPENDENCY_AUDIT" \
+            "$UNIT_TESTS" \
+            "$INTEGRATION_TESTS"
+          do
+            if [[ "$result" == "failure" || "$result" == "cancelled" ]]; then
+              echo "CI failed."
+              exit 1
+            fi
+          done
+          
+          echo "All required CI checks passed or were skipped."

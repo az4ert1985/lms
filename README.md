@@ -60,3 +60,26 @@ uv run pytest tests/integration --cov=app.api --cov-fail-under=80
 ```bash
 docker compose up --build
 ```
+
+
+## User business logic
+
+User business rules are implemented in `app/services/user.py`. The service
+coordinates repository operations, checks email uniqueness, validates
+pagination arguments, and raises domain exceptions from `app/exceptions.py`.
+
+Write operations (`create`, `update`, `delete`) are transactional:
+- successful operations commit the SQLAlchemy session;
+- any exception triggers rollback;
+- unique-email database conflicts are translated to
+  `UserAlreadyExistsError`, including concurrent insert attempts.
+
+The repository does not commit transactions. It performs persistence
+operations and flushes changes; transaction ownership belongs to the service
+layer.
+
+Run unit tests:
+
+```bash
+uv run pytest tests/unit
+```

@@ -4,6 +4,7 @@ import pytest
 from app.database import Base
 from app.repositories import UserRepository
 from app.schemas import UserCreate
+from app.services import UserService
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
@@ -14,7 +15,7 @@ def session() -> Iterator[Session]:
 
     Base.metadata.create_all(engine)
 
-    with Session(engine) as db:
+    with Session(engine, expire_on_commit=False) as db:
         yield db
 
     engine.dispose()
@@ -32,3 +33,8 @@ def user_data() -> UserCreate:
         first_name="Ivan",
         last_name="Petrenko",
     )
+
+
+@pytest.fixture
+def user_service(session: Session) -> UserService:
+    return UserService(session)
