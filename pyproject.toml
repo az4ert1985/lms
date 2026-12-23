@@ -58,7 +58,7 @@ ignore = []
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
-line-ending = "cr-lf"
+line-ending = "lf"
 
 [tool.mypy]
 python_version = "3.14"
