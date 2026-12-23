@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.health import router as health_router
+from app.api.routes.users import router as users_router
 from app.config import get_settings
 
 
@@ -15,6 +16,11 @@ def create_app() -> FastAPI:
 
     application.include_router(
         health_router,
+        prefix=settings.api_prefix,
+    )
+
+    application.include_router(
+        users_router,
         prefix=settings.api_prefix,
     )
 
