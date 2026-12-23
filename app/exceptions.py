@@ -3,7 +3,7 @@ class DomainError(Exception):
 
 
 class UserNotFoundError(DomainError):
-    def __init__(self, identifier: int) -> None:
+    def __init__(self, identifier: int | str) -> None:
         self.identifier = identifier
         super().__init__(f"User {identifier!r} was not found")
 
