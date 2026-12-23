@@ -1,4 +1,3 @@
-
 [project]
 name = "lms-api"
 version = "0.1.0"
@@ -59,7 +58,7 @@ ignore = []
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
-line-ending = "lf"
+line-ending = "cr-lf"
 
 [tool.mypy]
 python_version = "3.14"
