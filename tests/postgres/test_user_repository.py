@@ -1,8 +1,7 @@
 import pytest
-from sqlalchemy.orm import Session
-
 from app.repositories.user import UserRepository
 from app.schemas.user import UserCreate, UserUpdate
+from sqlalchemy.orm import Session
 
 pytestmark = pytest.mark.postgres
 
@@ -50,9 +49,7 @@ def test_postgres_repository_list_update_and_delete_user(
     )
 
     assert [user.id for user in repository.get_all()] == [first.id, second.id]
-    assert [user.id for user in repository.get_all(offset=1, limit=1)] == [
-        second.id
-    ]
+    assert [user.id for user in repository.get_all(offset=1, limit=1)] == [second.id]
 
     updated = repository.update(first, UserUpdate(first_name="Updated"))
     assert updated.first_name == "Updated"
