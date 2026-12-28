@@ -229,7 +229,13 @@ jobs:
           name: unit-coverage
           path: .
 
-      - name: Run integration tests
+      - name: Apply database migrations
+        run: uv run alembic upgrade head
+
+      - name: Run PostgreSQL tests
+        run: uv run pytest tests/postgres -m postgres -v
+
+      - name: Run SQLite/API integration tests
         run: |
           uv run pytest tests/integration \
             --cov=app \
