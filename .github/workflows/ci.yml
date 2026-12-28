@@ -233,7 +233,7 @@ jobs:
         run: uv run alembic upgrade head
 
       - name: Run PostgreSQL tests
-        run: uv run pytest tests/postgres -m postgres -v
+        run: uv run pytest tests/postgres -m postgres -v --cov=app --cov-report= --cov-append
 
       - name: Run SQLite/API integration tests
         run: |
