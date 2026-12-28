@@ -1,4 +1,3 @@
-
 # LMS API
 
 Learning Management System API based on FastAPI and Python 3.14.
@@ -61,25 +60,36 @@ uv run pytest tests/integration --cov=app.api --cov-fail-under=80
 docker compose up --build
 ```
 
+## User API
 
-## User business logic
+All user endpoints are available under the environment-specific API prefix (for
+example, `/api/v1/development/users` or `/api/v1/users` for `production` environment). The API uses the existing `UserService` for
+business rules and transaction management.
 
-User business rules are implemented in `app/services/user.py`. The service
-coordinates repository operations, checks email uniqueness, validates
-pagination arguments, and raises domain exceptions from `app/exceptions.py`.
+| Method | Endpoint | Success response |
+| --- | --- | --- |
+| `POST` | `/users` | `201 Created` with the created user |
+| `GET` | `/users` | `200 OK` with a paginated user list |
+| `GET` | `/users/{user_id}` | `200 OK` with one user |
+| `PATCH` | `/users/{user_id}` | `200 OK` with the updated user |
+| `DELETE` | `/users/{user_id}` | `204 No Content` |
 
-Write operations (`create`, `update`, `delete`) are transactional:
-- successful operations commit the SQLAlchemy session;
-- any exception triggers rollback;
-- unique-email database conflicts are translated to
-  `UserAlreadyExistsError`, including concurrent insert attempts.
+List pagination accepts `offset` (minimum `0`, default `0`) and `limit`
+(minimum `1`, maximum `100`, default `100`). User creation requires `email`,
+`first_name`, and `last_name`. User updates accept any subset of `email`,
+`first_name`, `last_name`, and `is_active`.
 
-The repository does not commit transactions. It performs persistence
-operations and flushes changes; transaction ownership belongs to the service
-layer.
+Domain errors are translated to HTTP responses: a missing user returns `404 Not
+Found`, and an email that is already registered returns `409 Conflict`. Invalid
+request data and invalid pagination parameters return `422 Unprocessable Entity`.
 
-Run unit tests:
+Interactive API documentation is available at `/docs`; the OpenAPI schema is at
+`/openapi.json`.
+
+### Example
 
 ```bash
-uv run pytest tests/unit
+curl -X POST http://127.0.0.1:8000/api/v1/development/users \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"student@example.com","first_name":"Ivan","last_name":"Petrenko"}'
 ```
